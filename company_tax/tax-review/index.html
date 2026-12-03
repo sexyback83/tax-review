@@ -3370,10 +3370,19 @@ document.addEventListener('click', (e) => {
     render();
     return;
   }
-  if (act === 'choice') { state.vals[el.dataset.k] = el.dataset.v; render(); return; }
+  // 선택지도 숫자 입력과 같다 — 결과 화면·종합 결과에서 고칠 때는 스냅샷에 바로 넣어야
+  // 종합 결과가 따라온다. (빠져 있으면 결과 화면에서 고친 선택이 종합 결과에 반영되지 않고,
+  // 종합 결과에서는 선택을 아무리 바꿔도 결과가 그대로였다.)
+  if (act === 'choice') {
+    state.vals[el.dataset.k] = el.dataset.v;
+    if (editingSaved()) saveCurrent();
+    render();
+    return;
+  }
   if (act === 'succToggle') {
     const k = el.dataset.k;
     state.vals[k] = state.vals[k] === 'Y' ? '' : 'Y';
+    if (editingSaved()) saveCurrent();
     render();
     return;
   }
